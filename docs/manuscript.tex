@@ -15,17 +15,28 @@
 \title{Manuscript Title}
 \author{Author Name}
 \date{\today}
+% ===== Article content =====
 
-\begin{document}
-\maketitle
-
-% ===== Paste the article content below this line =====
-
-% (Replace this placeholder with the article text or LaTeX-formatted sections.)
+\begin{abstract}
+Hyperparameter tuning for modern machine learning systems is both noisy and structurally heterogeneous: different datasets and models benefit from different mixes of global exploration, local refinement, incumbent improvement, and targeted choice-based searches. Prior work frames tuning as either deterministic black-box search or as a simulation-optimization problem with fixed mixtures of search components; the latter viewpoint improves theoretical grounding but still relies on hand-chosen allocations of search effort that can degrade empirical performance. This paper advances both diagnosis and remedy. First, we show that fixed, global-search-heavy policies can systematically impair performance on noisy hyperparameter landscapes by over-allocating sampling mass to broad exploration at the expense of local refinement and repeated estimation. Second, we propose an adaptive R-BEESE-C variant that learns online how to reallocate sampling probability across global, local, incumbent-refinement, and choice searches using recent improvement rates and uncertainty estimates. We prove that the adaptive controller preserves the algorithm's global convergence guarantees under mild conditions, and we empirically demonstrate improved robustness across diverse datasets by (i) reducing pathological over-exploration, (ii) increasing replication effort on promising candidates, and (iii) automatically tailoring behavior to dataset-specific landscape structure. Together, these contributions convert an empirical weakness into a principled, noise-aware mechanism for exploration–exploitation control in hyperparameter optimization.
+\end{abstract}
 
 \section{Introduction}
 
-% Paste article introduction here.
+Hyperparameter optimization is central to building high-performing machine learning systems, yet it is rarely simple in practice. Modern tuning problems combine noisy validation estimates, heterogeneous landscape geometry across datasets, and multiple modes of search (global exploration, local search, incumbent refinement, and choice-based narrowing). Traditional black-box optimizers treat hyperparameter tuning as a deterministic function-approximation problem, ignoring repeated estimation and noise; other approaches model tuning as a simulation-optimization problem, explicitly accounting for stochastic observations but typically fixing how search effort is allocated among search primitives. Fixed allocation policies are attractive for simplicity and some theoretical analyses, but they can mask a crucial practical failure mode: when a static policy over-allocates to global search it may under-sample promising local regions and waste replication budget, producing poorer final performance despite asymptotic convergence guarantees.
+
+This manuscript develops a diagnosis-and-remedy approach. Building on the R-BEESE framework and its choice-search extension (R-BEESE-C), we first analyze how a static search-mix can degrade practical performance in noisy settings across multiple datasets. Our empirical results show that the distribution of search mass across global, local, incumbent-refinement, and choice search strongly affects both the speed and quality of tuning results; in particular, the commonly used global-search-heavy mixes can dominate behavior and thereby reduce robustness.
+
+The central technical novelty of this work is an adaptive search-allocation controller that learns online to reweight the four search primitives. The controller uses short-term improvement rates and uncertainty estimates to (i) increase local and refinement effort when progress stalls under global exploration, (ii) allocate more replications to promising candidates to reduce estimation error, and (iii) adapt the choice set dynamically by harvesting elite-subregions found during the run. Crucially, we show that this adaptive policy preserves the simulation-optimization perspective and the algorithm's global convergence under mild regularity conditions; informally, the controller retains sufficient exploration while shifting finite-budget effort towards empirically useful behaviors.
+
+Our contributions are therefore threefold:
+- A diagnosis showing when and why fixed, global-search-heavy allocations harm performance in noisy hyperparameter tuning experiments across diverse datasets.
+- An adaptive R-BEESE-C algorithm that learns to reallocate sampling effort among global, local, incumbent-refinement, and choice searches, adds noise-aware replication allocation, and supports a learned dynamic choice set.
+- A theoretical argument proving that the adaptive controller preserves global convergence properties, together with an empirical ablation demonstrating the controller corrects pathological over-exploration and improves robustness.
+
+We emphasize that the novelty is not merely another heuristic for picking hyperparameters. Rather, the paper presents a mechanism-plus-evidence pair: an online adaptive policy, a convergence-preserving analysis, and controlled experiments that explain when global exploration helps and when it hurts. A concise framing of our main claim is: "Globally convergent simulation optimization for noisy hyperparameter tuning with adaptive exploration–exploitation control." Practitioners and researchers will find this perspective useful because it converts an empirical weakness into a constructive design principle for noise-aware, dataset-adaptive tuning.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:methods} describes the simulation-optimization formulation and the adaptive R-BEESE-C algorithm. Section~\ref{sec:theory} sketches the convergence argument for the adaptive controller. Section~\ref{sec:experiments} presents empirical comparisons and ablations across datasets, and Section~\ref{sec:discussion} discusses implications and future directions.
 
 \section{Methods}
 
@@ -42,6 +53,9 @@
 \section*{References}
 
 % Add bibliography or references here.
+
+% ===== End article content =====
+
 
 % ===== End paste area =====
 
